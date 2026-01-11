@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Harmonic • Polyphonic Guitar Tuner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <h1 class="logo">Harmonic</h1>
+            <p class="tagline">Polyphonic Guitar Tuner</p>
+        </header>
+
+        <main class="main">
+            <div class="tuner-container">
+                <div class="guitar-visual">
+                    <div class="guitar-body">
+                        <div class="sound-hole"></div>
+                        <div class="strings-container">
+                            <div class="string-wrapper" data-string="6">
+                                <div class="string-info">
+                                    <span class="note-name">E2</span>
+                                    <span class="frequency">82.41 Hz</span>
+                                </div>
+                                <div class="string thick">
+                                    <div class="string-line"></div>
+                                    <div class="vibration"></div>
+                                </div>
+                                <div class="tuning-indicator">
+                                    <div class="indicator-bar">
+                                        <div class="indicator-fill"></div>
+                                        <div class="indicator-center"></div>
+                                    </div>
+                                    <span class="cents">--</span>
+                                </div>
+                            </div>
+                            <div class="string-wrapper" data-string="5">
+                                <div class="string-info">
+                                    <span class="note-name">A2</span>
+                                    <span class="frequency">110.00 Hz</span>
+                                </div>
+                                <div class="string thick">
+                                    <div class="string-line"></div>
+                                    <div class="vibration"></div>
+                                </div>
+                                <div class="tuning-indicator">
+                                    <div class="indicator-bar">
+                                        <div class="indicator-fill"></div>
+                                        <div class="indicator-center"></div>
+                                    </div>
+                                    <span class="cents">--</span>
+                                </div>
+                            </div>
+                            <div class="string-wrapper" data-string="4">
+                                <div class="string-info">
+                                    <span class="note-name">D3</span>
+                                    <span class="frequency">146.83 Hz</span>
+                                </div>
+                                <div class="string medium">
+                                    <div class="string-line"></div>
+                                    <div class="vibration"></div>
+                                </div>
+                                <div class="tuning-indicator">
+                                    <div class="indicator-bar">
+                                        <div class="indicator-fill"></div>
+                                        <div class="indicator-center"></div>
+                                    </div>
+                                    <span class="cents">--</span>
+                                </div>
+                            </div>
+                            <div class="string-wrapper" data-string="3">
+                                <div class="string-info">
+                                    <span class="note-name">G3</span>
+                                    <span class="frequency">196.00 Hz</span>
+                                </div>
+                                <div class="string medium">
+                                    <div class="string-line"></div>
+                                    <div class="vibration"></div>
+                                </div>
+                                <div class="tuning-indicator">
+                                    <div class="indicator-bar">
+                                        <div class="indicator-fill"></div>
+                                        <div class="indicator-center"></div>
+                                    </div>
+                                    <span class="cents">--</span>
+                                </div>
+                            </div>
+                            <div class="string-wrapper" data-string="2">
+                                <div class="string-info">
+                                    <span class="note-name">B3</span>
+                                    <span class="frequency">246.94 Hz</span>
+                                </div>
+                                <div class="string thin">
+                                    <div class="string-line"></div>
+                                    <div class="vibration"></div>
+                                </div>
+                                <div class="tuning-indicator">
+                                    <div class="indicator-bar">
+                                        <div class="indicator-fill"></div>
+                                        <div class="indicator-center"></div>
+                                    </div>
+                                    <span class="cents">--</span>
+                                </div>
+                            </div>
+                            <div class="string-wrapper" data-string="1">
+                                <div class="string-info">
+                                    <span class="note-name">E4</span>
+                                    <span class="frequency">329.63 Hz</span>
+                                </div>
+                                <div class="string thin">
+                                    <div class="string-line"></div>
+                                    <div class="vibration"></div>
+                                </div>
+                                <div class="tuning-indicator">
+                                    <div class="indicator-bar">
+                                        <div class="indicator-fill"></div>
+                                        <div class="indicator-center"></div>
+                                    </div>
+                                    <span class="cents">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="spectrum-container">
+                    <canvas id="spectrum" width="800" height="150"></canvas>
+                </div>
+
+                <div class="controls">
+                    <button id="start-btn" class="btn btn-primary">
+                        <span class="btn-icon">◉</span>
+                        <span class="btn-text">Start Listening</span>
+                    </button>
+                    <div class="sensitivity-control">
+                        <label for="sensitivity">
+                            <span class="sensitivity-label">Sensitivity</span>
+                            <span id="sensitivity-value" class="sensitivity-value">70%</span>
+                        </label>
+                        <input type="range" id="sensitivity" min="0" max="100" value="70" class="sensitivity-slider">
+                    </div>
+                    <div class="status">
+                        <span class="status-dot"></span>
+                        <span class="status-text">Waiting to start...</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>Strum one string or all six — I'll hear them all</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
