@@ -888,12 +888,10 @@ class GuitarTuner {
         
         // Update status text
         if (detectedStrings.length === 0) {
-            this.statusText.textContent = 'Listening for strings...';
-        } else if (detectedStrings.length === 1) {
-            this.statusText.textContent = `Monophonic: ${detectedStrings[0].note}`;
+            this.statusText.textContent = 'Listening...';
         } else {
             const notes = detectedStrings.map(s => s.note).join(', ');
-            this.statusText.textContent = `Polyphonic: ${notes}`;
+            this.statusText.textContent = notes;
         }
     }
     
