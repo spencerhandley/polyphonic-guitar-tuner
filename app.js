@@ -150,6 +150,16 @@ class GuitarTuner {
                 this.updateThresholds();
             });
         }
+        
+        // Page visibility - stop listening when user switches tabs/apps (especially on mobile)
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && this.isListening) {
+                this.stopListening();
+            }
+        });
+        
+        // Auto-start listening when page loads
+        this.startListening();
     }
     
     updateSensitivityDisplay() {
