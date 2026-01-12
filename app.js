@@ -127,7 +127,7 @@ class GuitarTuner {
             this.stringElements[stringNum] = {
                 wrapper: el,
                 cents: el.querySelector('.cents'),
-                indicatorFill: el.querySelector('.indicator-fill')
+                tuningNeedle: el.querySelector('.tuning-needle')
             };
         });
         
@@ -258,10 +258,10 @@ class GuitarTuner {
     }
     
     resetStrings() {
-        Object.values(this.stringElements).forEach(({ wrapper, cents, indicatorFill }) => {
+        Object.values(this.stringElements).forEach(({ wrapper, cents, tuningNeedle }) => {
             wrapper.classList.remove('active', 'in-tune', 'flat', 'sharp');
             cents.textContent = '--';
-            indicatorFill.style.width = '0';
+            tuningNeedle.style.left = '50%';
         });
         
         for (let i = 1; i <= 6; i++) {
@@ -736,17 +736,19 @@ class GuitarTuner {
             
             if (absCents <= 5) {
                 elements.wrapper.classList.add('in-tune');
-                elements.cents.textContent = '✓ In tune';
+                elements.cents.textContent = '✓';
             } else if (cents < 0) {
                 elements.wrapper.classList.add('flat');
-                elements.cents.textContent = `${cents}¢ ♭`;
+                elements.cents.textContent = `${cents}¢`;
             } else {
                 elements.wrapper.classList.add('sharp');
-                elements.cents.textContent = `+${cents}¢ ♯`;
+                elements.cents.textContent = `+${cents}¢`;
             }
             
-            const indicatorWidth = Math.min(50, absCents);
-            elements.indicatorFill.style.width = `${indicatorWidth}%`;
+            // Update needle position: map -50 to +50 cents to 0-100% position
+            const clampedCents = Math.max(-50, Math.min(50, cents));
+            const needlePosition = ((clampedCents + 50) / 100) * 100; // 0-100%
+            elements.tuningNeedle.style.left = `${needlePosition}%`;
         }
         
         // Update status text
@@ -763,11 +765,11 @@ class GuitarTuner {
     drawIdleSpectrum() {
         const { width, height } = this.canvas;
         
-        this.ctx.fillStyle = '#0a0908';
+        this.ctx.fillStyle = '#F2EDFC';
         this.ctx.fillRect(0, 0, width, height);
         this.drawGrid();
         
-        this.ctx.fillStyle = '#6b6560';
+        this.ctx.fillStyle = '#9b8bc4';
         this.ctx.font = '14px "JetBrains Mono"';
         this.ctx.textAlign = 'center';
         this.ctx.fillText('Frequency spectrum will appear here', width / 2, height / 2);
@@ -776,7 +778,7 @@ class GuitarTuner {
     drawSpectrum(detectedStrings) {
         const { width, height } = this.canvas;
         
-        this.ctx.fillStyle = '#0a0908';
+        this.ctx.fillStyle = '#F2EDFC';
         this.ctx.fillRect(0, 0, width, height);
         this.drawGrid();
         
@@ -787,9 +789,9 @@ class GuitarTuner {
         
         // Draw spectrum
         const gradient = this.ctx.createLinearGradient(0, height, 0, 0);
-        gradient.addColorStop(0, 'rgba(217, 119, 6, 0.1)');
-        gradient.addColorStop(0.5, 'rgba(245, 158, 11, 0.4)');
-        gradient.addColorStop(1, 'rgba(253, 230, 138, 0.8)');
+        gradient.addColorStop(0, 'rgba(101, 31, 255, 0.15)');
+        gradient.addColorStop(0.5, 'rgba(101, 31, 255, 0.4)');
+        gradient.addColorStop(1, 'rgba(101, 31, 255, 0.8)');
         
         this.ctx.beginPath();
         this.ctx.moveTo(0, height);
@@ -825,13 +827,13 @@ class GuitarTuner {
             const x = ((template.fundamental - minFreq) / freqRange) * width;
             const isDetected = detectedStrings.some(d => d.string === template.string);
             
-            this.ctx.strokeStyle = isDetected ? 'rgba(253, 230, 138, 0.8)' : 'rgba(168, 162, 158, 0.3)';
+            this.ctx.strokeStyle = isDetected ? 'rgba(101, 31, 255, 0.8)' : 'rgba(155, 139, 196, 0.3)';
             this.ctx.beginPath();
             this.ctx.moveTo(x, 0);
             this.ctx.lineTo(x, height);
             this.ctx.stroke();
             
-            this.ctx.fillStyle = isDetected ? '#fde68a' : '#6b6560';
+            this.ctx.fillStyle = isDetected ? '#651FFF' : '#9b8bc4';
             this.ctx.font = isDetected ? 'bold 11px "JetBrains Mono"' : '10px "JetBrains Mono"';
             this.ctx.textAlign = 'center';
             this.ctx.fillText(template.note, x, 15);
@@ -843,33 +845,37 @@ class GuitarTuner {
         for (const detected of detectedStrings) {
             const x = ((detected.detectedFreq - minFreq) / freqRange) * width;
             
-            let color;
+            let color, colorRgba;
             if (Math.abs(detected.cents) <= 5) {
-                color = '#22c55e';
+                color = '#651FFF';
+                colorRgba = 'rgba(101, 31, 255, 0.3)';
             } else if (detected.cents < 0) {
-                color = '#ef4444';
+                color = '#D04556';
+                colorRgba = 'rgba(208, 69, 86, 0.3)';
             } else {
-                color = '#3b82f6';
+                color = '#651FFF';
+                colorRgba = 'rgba(101, 31, 255, 0.3)';
             }
             
+            // Glow effect (draw first, behind the dot)
+            const glowGradient = this.ctx.createRadialGradient(x, height / 2, 0, x, height / 2, 40);
+            glowGradient.addColorStop(0, colorRgba);
+            glowGradient.addColorStop(1, 'rgba(242, 237, 252, 0)');
+            this.ctx.fillStyle = glowGradient;
+            this.ctx.fillRect(x - 40, 0, 80, height);
+            
+            // Draw dot on top
             this.ctx.fillStyle = color;
             this.ctx.beginPath();
             this.ctx.arc(x, 25, 4, 0, Math.PI * 2);
             this.ctx.fill();
-            
-            // Glow effect
-            const glowGradient = this.ctx.createRadialGradient(x, height / 2, 0, x, height / 2, 30);
-            glowGradient.addColorStop(0, color.replace(')', ', 0.3)').replace('rgb', 'rgba'));
-            glowGradient.addColorStop(1, 'transparent');
-            this.ctx.fillStyle = glowGradient;
-            this.ctx.fillRect(x - 30, 0, 60, height);
         }
     }
     
     drawGrid() {
         const { width, height } = this.canvas;
         
-        this.ctx.strokeStyle = 'rgba(168, 162, 158, 0.1)';
+        this.ctx.strokeStyle = 'rgba(101, 31, 255, 0.1)';
         this.ctx.lineWidth = 1;
         
         for (let i = 1; i < 5; i++) {
