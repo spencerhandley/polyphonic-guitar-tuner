@@ -37,23 +37,60 @@ class HarmonicTemplate {
 
 class GuitarTuner {
     constructor() {
-        // Build harmonic templates for standard tuning
-        // Safe ranges for fundamental measurement - widened for better detection
-        this.templates = [
-            new HarmonicTemplate(6, 'E2', 82.41,  [72, 98]),    // E2: safe, no lower string
-            new HarmonicTemplate(5, 'A2', 110.00, [98, 128]),   // A2: safe
-            new HarmonicTemplate(4, 'D3', 146.83, [132, 162]),  // D3: widened range
-            new HarmonicTemplate(3, 'G3', 196.00, [180, 215]),  // G3: widened range
-            new HarmonicTemplate(2, 'B3', 246.94, [232, 265]),  // B3: E2×3=247 collision zone
-            new HarmonicTemplate(1, 'E4', 329.63, [312, 352])   // E4: E2×4=329 collision zone
-        ];
+        // Instrument presets with their tunings
+        this.instrumentPresets = {
+            guitar: [
+                { string: 6, note: 'E2', freq: 82.41, range: [72, 98] },
+                { string: 5, note: 'A2', freq: 110.00, range: [98, 128] },
+                { string: 4, note: 'D3', freq: 146.83, range: [132, 162] },
+                { string: 3, note: 'G3', freq: 196.00, range: [180, 215] },
+                { string: 2, note: 'B3', freq: 246.94, range: [232, 265] },
+                { string: 1, note: 'E4', freq: 329.63, range: [312, 352] }
+            ],
+            bass: [
+                { string: 4, note: 'E1', freq: 41.20, range: [36, 48] },
+                { string: 3, note: 'A1', freq: 55.00, range: [48, 64] },
+                { string: 2, note: 'D2', freq: 73.42, range: [66, 85] },
+                { string: 1, note: 'G2', freq: 98.00, range: [88, 110] }
+            ],
+            ukulele: [
+                { string: 4, note: 'G4', freq: 392.00, range: [375, 410] },
+                { string: 3, note: 'C4', freq: 261.63, range: [250, 275] },
+                { string: 2, note: 'E4', freq: 329.63, range: [312, 350] },
+                { string: 1, note: 'A4', freq: 440.00, range: [420, 460] }
+            ],
+            violin: [
+                { string: 4, note: 'G3', freq: 196.00, range: [180, 215] },
+                { string: 3, note: 'D4', freq: 293.66, range: [275, 310] },
+                { string: 2, note: 'A4', freq: 440.00, range: [420, 460] },
+                { string: 1, note: 'E5', freq: 659.25, range: [630, 690] }
+            ],
+            mandolin: [
+                { string: 4, note: 'G3', freq: 196.00, range: [180, 215] },
+                { string: 3, note: 'D4', freq: 293.66, range: [275, 310] },
+                { string: 2, note: 'A4', freq: 440.00, range: [420, 460] },
+                { string: 1, note: 'E5', freq: 659.25, range: [630, 690] }
+            ],
+            banjo: [
+                { string: 5, note: 'G4', freq: 392.00, range: [375, 410] },
+                { string: 4, note: 'D3', freq: 146.83, range: [132, 162] },
+                { string: 3, note: 'G3', freq: 196.00, range: [180, 215] },
+                { string: 2, note: 'B3', freq: 246.94, range: [232, 265] },
+                { string: 1, note: 'D4', freq: 293.66, range: [275, 310] }
+            ],
+            cello: [
+                { string: 4, note: 'C2', freq: 65.41, range: [58, 75] },
+                { string: 3, note: 'G2', freq: 98.00, range: [88, 110] },
+                { string: 2, note: 'D3', freq: 146.83, range: [132, 162] },
+                { string: 1, note: 'A3', freq: 220.00, range: [205, 235] }
+            ]
+        };
         
-        // Legacy strings array for compatibility with UI code
-        this.strings = this.templates.map(t => ({
-            string: t.string,
-            note: t.note,
-            freq: t.fundamental
-        }));
+        // Current instrument
+        this.currentInstrument = 'guitar';
+        
+        // Build harmonic templates for current instrument
+        this.buildTemplates();
         
         // Audio context and nodes
         this.audioContext = null;
@@ -127,11 +164,89 @@ class GuitarTuner {
             this.stringElements[stringNum] = {
                 wrapper: el,
                 cents: el.querySelector('.cents'),
-                tuningNeedle: el.querySelector('.tuning-needle')
+                tuningNeedle: el.querySelector('.tuning-needle'),
+                noteName: el.querySelector('.note-name'),
+                frequency: el.querySelector('.frequency')
             };
         });
         
+        // Instrument selector
+        this.instrumentSelect = document.getElementById('instrument-select');
+        
         this.init();
+    }
+    
+    buildTemplates() {
+        const preset = this.instrumentPresets[this.currentInstrument];
+        this.templates = preset.map(p => 
+            new HarmonicTemplate(p.string, p.note, p.freq, p.range)
+        );
+        
+        // Legacy strings array for compatibility
+        this.strings = this.templates.map(t => ({
+            string: t.string,
+            note: t.note,
+            freq: t.fundamental
+        }));
+    }
+    
+    switchInstrument(instrumentName) {
+        const wasListening = this.isListening;
+        
+        // Stop listening if active
+        if (wasListening) {
+            this.stopListening();
+        }
+        
+        // Switch instrument
+        this.currentInstrument = instrumentName;
+        this.buildTemplates();
+        
+        // Reset string states
+        for (let i = 1; i <= 6; i++) {
+            this.stringStates[i] = {
+                active: false,
+                score: 0,
+                detectedFreq: 0,
+                cents: 0,
+                smoothedCents: 0,
+                centsBuffer: [],
+                confidence: 0,
+                holdFrames: 0
+            };
+        }
+        
+        // Update UI to show/hide strings and update labels
+        this.updateInstrumentUI();
+        
+        // Restart if was listening
+        if (wasListening) {
+            this.startListening();
+        }
+    }
+    
+    updateInstrumentUI() {
+        const preset = this.instrumentPresets[this.currentInstrument];
+        const usedStrings = preset.map(p => p.string);
+        
+        // Update each string element
+        for (let i = 1; i <= 6; i++) {
+            const elements = this.stringElements[i];
+            const stringData = preset.find(p => p.string === i);
+            
+            if (stringData) {
+                // Show and update this string
+                elements.wrapper.style.display = 'grid';
+                elements.noteName.textContent = stringData.note;
+                elements.frequency.textContent = `${stringData.freq.toFixed(2)} Hz`;
+                elements.wrapper.classList.remove('active', 'in-tune', 'flat', 'sharp');
+                elements.cents.textContent = '--';
+                elements.tuningNeedle.style.left = '50%';
+            } else {
+                // Hide this string
+                elements.wrapper.style.display = 'none';
+            }
+        }
     }
     
     init() {
@@ -139,6 +254,13 @@ class GuitarTuner {
         this.resizeCanvas();
         window.addEventListener('resize', () => this.resizeCanvas());
         this.drawIdleSpectrum();
+        
+        // Instrument selector
+        if (this.instrumentSelect) {
+            this.instrumentSelect.addEventListener('change', (e) => {
+                this.switchInstrument(e.target.value);
+            });
+        }
         
         // Sensitivity control
         if (this.sensitivitySlider) {
@@ -157,6 +279,9 @@ class GuitarTuner {
                 this.stopListening();
             }
         });
+        
+        // Initialize UI for current instrument
+        this.updateInstrumentUI();
         
         // Auto-start listening when page loads
         this.startListening();

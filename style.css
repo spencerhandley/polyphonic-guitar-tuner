@@ -465,6 +465,46 @@ body::before {
     align-items: center;
     justify-content: center;
     gap: 2rem;
+    flex-wrap: wrap;
+}
+
+/* Instrument Selector */
+.instrument-selector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.instrument-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.instrument-dropdown {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    padding: 0.5rem 1rem;
+    background: var(--agate);
+    color: var(--tanzanite);
+    border: 1px solid rgba(101, 31, 255, 0.3);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+.instrument-dropdown:hover {
+    border-color: var(--amethyst);
+    background: rgba(242, 237, 252, 0.8);
+}
+
+.instrument-dropdown:focus {
+    border-color: var(--amethyst);
+    box-shadow: 0 0 0 3px rgba(101, 31, 255, 0.1);
 }
 
 .btn {

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Harmonic • Polyphonic Guitar Tuner</title>
+    <title>Harmonic • Polyphonic Tuner</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
     <div class="app">
         <header class="header">
             <h1 class="logo">Harmonic</h1>
-            <p class="tagline">Polyphonic Guitar Tuner</p>
+            <p class="tagline">Polyphonic Instrument Tuner</p>
         </header>
 
         <main class="main">
@@ -193,6 +193,18 @@
                 </div>
 
                 <div class="controls">
+                    <div class="instrument-selector">
+                        <label for="instrument-select" class="instrument-label">Instrument</label>
+                        <select id="instrument-select" class="instrument-dropdown">
+                            <option value="guitar">Guitar (Standard)</option>
+                            <option value="bass">Bass Guitar</option>
+                            <option value="ukulele">Ukulele (Soprano)</option>
+                            <option value="violin">Violin</option>
+                            <option value="mandolin">Mandolin</option>
+                            <option value="banjo">Banjo (5-String)</option>
+                            <option value="cello">Cello</option>
+                        </select>
+                    </div>
                     <button id="start-btn" class="btn btn-primary">
                         <span class="btn-icon">◉</span>
                         <span class="btn-text">Start Listening</span>
@@ -213,7 +225,7 @@
         </main>
 
         <footer class="footer">
-            <p class="footer-tagline">Strum one string or all six — I'll hear them all</p>
+            <p class="footer-tagline">Play one string or all — I'll hear them all</p>
             <p class="footer-credit">Made with ❤️ by Sonora</p>
         </footer>
     </div>
